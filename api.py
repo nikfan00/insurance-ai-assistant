@@ -1,0 +1,72 @@
+import os
+import json
+import time
+from fastapi import FastAPI, HTTPException
+from dotenv import load_dotenv
+from google import genai
+
+load_dotenv()
+
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
+
+app = FastAPI()
+
+@app.get("/")
+def home():
+    return {"message": "Insurance AI Assistant is running!"}
+
+@app.post("/claims")
+def create_claim(description: str = ""):
+
+    if not description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Claim description cannot be empty."
+        )
+
+    try:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=f"""
+                    Analyze this insurance claim:
+                    {description}
+
+                    Return ONLY valid JSON with these fields:
+                    {{
+                        "category": "insurance category",
+                        "vehicle": "vehicle involved",
+                        "damage": "description of damage"
+                    }}
+                    """
+                )
+                break
+
+            except Exception as e:
+                print(f"Attempt {attempt + 1} failed:", repr(e))
+
+                if attempt == 2:
+                    raise
+
+                time.sleep(2 * (attempt + 1))
+        
+        ai_text = response.text.strip()
+
+        if ai_text.startswith("```"):
+            ai_text = ai_text.replace("```json", "").replace("```", "").strip()
+
+        ai_data = json.loads(ai_text)
+        return {
+            "original_claim": description,
+            "ai_analysis": ai_data
+        }
+
+    except Exception as e:
+        print("Gemini error:", repr(e))
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is temporarily unavailable. Please try again."
+        )
