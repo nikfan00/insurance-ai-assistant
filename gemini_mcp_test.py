@@ -36,9 +36,7 @@ async def main():
             )
 
             response = await chat.send_message(
-                "Check the status of insurance claim CLAIM-999 using the available tool. Then explain the result briefly."
-            )
-
+                 "Check the status and details of claim CLAIM-004. Use the available tools.")
             print("\nGemini response:")
             print(response.text)
 
