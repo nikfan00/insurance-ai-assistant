@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -19,7 +19,7 @@ client = genai.Client(api_key=api_key)
 
 app = FastAPI()
 class AgentRequest(BaseModel):
-    message: str
+    message: str = Field(max_length=2000)
 
 @app.post("/agent")
 async def chat_with_agent(request: AgentRequest):
