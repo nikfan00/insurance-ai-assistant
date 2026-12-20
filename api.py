@@ -1,9 +1,6 @@
-import sys
-from pathlib import Path
 
+from agent import run_agent
 from pydantic import BaseModel, Field
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
 
 import os
 import json
@@ -31,30 +28,12 @@ async def chat_with_agent(request: AgentRequest):
         )
 
     try:
-        server_params = StdioServerParameters(
-            command=sys.executable,
-            args=[str(Path(__file__).parent / "mcp_server.py")]
-        )
+        agent_response = await run_agent(request.message)
 
-        async with stdio_client(server_params) as (read, write):
-
-            async with ClientSession(read, write) as session:
-
-                await session.initialize()
-
-                chat = client.aio.chats.create(
-                    model="gemini-3.5-flash-lite",
-                    config=genai.types.GenerateContentConfig(
-                        tools=[session]
-                    )
-                )
-
-                response = await chat.send_message(request.message)
-
-                return {
-                    "user_message": request.message,
-                    "agent_response": response.text
-                }
+        return {
+            "user_message": request.message,
+            "agent_response": agent_response
+        }
 
     except Exception as e:
         print("Agent error:", repr(e))
@@ -69,7 +48,7 @@ def home():
     return {"message": "Insurance AI Assistant is running!"}
 
 @app.post("/claims")
-def create_claim(description: str = ""):
+def analyze_claim(description: str = ""):
 
     if not description.strip():
         raise HTTPException(
