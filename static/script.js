@@ -2,6 +2,8 @@ const chatForm = document.getElementById("chatForm");
 const messageInput = document.getElementById("messageInput");
 const chatMessages = document.getElementById("chatMessages");
 
+const sendButton = chatForm.querySelector("button");
+
 function addMessage(text, sender) {
     const message = document.createElement("div");
 
@@ -9,7 +11,6 @@ function addMessage(text, sender) {
     message.textContent = text;
 
     chatMessages.appendChild(message);
-
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
     return message;
@@ -30,8 +31,9 @@ chatForm.addEventListener("submit", async function(event) {
 
     const typingMessage = addMessage("Thinking...", "assistant");
 
-    const sendButton = chatForm.querySelector("button");
     sendButton.disabled = true;
+    messageInput.disabled = true;
+    sendButton.textContent = "Sending...";
 
     try {
         const response = await fetch("/agent", {
@@ -47,16 +49,33 @@ chatForm.addEventListener("submit", async function(event) {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Something went wrong.");
+            let errorMessage = data.detail;
+
+            if (Array.isArray(errorMessage)) {
+                errorMessage = errorMessage
+                    .map(error => error.msg)
+                    .join(", ");
+            }
+
+            throw new Error(
+                errorMessage || `HTTP Error ${response.status}`
+            );
         }
 
-        typingMessage.textContent = data.agent_response;
+        typingMessage.textContent =
+            data.agent_response || "The agent returned an empty response.";
 
     } catch (error) {
-        typingMessage.textContent = "Error: " + error.message;
+
+        typingMessage.textContent =
+            "Something went wrong: " + error.message;
 
     } finally {
+
         sendButton.disabled = false;
+        messageInput.disabled = false;
+        sendButton.textContent = "Send";
+
         messageInput.focus();
     }
 });
