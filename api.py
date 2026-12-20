@@ -2,9 +2,13 @@
 from agent import run_agent
 from pydantic import BaseModel, Field
 
+
 import os
 import json
 import time
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from dotenv import load_dotenv
 from google import genai
@@ -15,6 +19,15 @@ api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
 app = FastAPI()
+
+BASE_DIR = Path(__file__).resolve().parent
+
+app.mount(
+    "/static",
+    StaticFiles(directory=BASE_DIR / "static"),
+    name="static"
+)
+
 class AgentRequest(BaseModel):
     message: str = Field(max_length=2000)
 
@@ -45,7 +58,7 @@ async def chat_with_agent(request: AgentRequest):
 
 @app.get("/")
 def home():
-    return {"message": "Insurance AI Assistant is running!"}
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.post("/claims")
 def analyze_claim(description: str = ""):
