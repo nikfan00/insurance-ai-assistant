@@ -57,4 +57,91 @@ The application consists of the following components:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Serves the
+| GET | `/` | Serves the web application |
+| POST | `/agent` | Sends messages to the AI agent |
+| POST | `/claims` | Analyzes insurance claim descriptions |
+
+API documentation is available through Swagger UI at `/docs`.
+
+## Example Use Cases
+
+**Retrieve claim information**
+
+```text
+Check the status and details of claim CLAIM-004.
+```
+
+**Update a claim**
+
+```text
+Approve insurance claim CLAIM-004.
+```
+
+**Create a claim**
+
+```text
+Create a new insurance claim for a customer whose car was damaged in an accident.
+```
+
+## Running the Application
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/nikfan00/insurance-ai-assistant.git
+cd insurance-ai-assistant
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file using the provided template:
+
+```bash
+cp .env.example .env
+```
+
+Add your Gemini API key to the `.env` file:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+### 5. Start the application
+
+```bash
+uvicorn api:app --reload
+```
+
+### 6. Open the application
+
+- **Web interface:** http://127.0.0.1:8000/
+- **API documentation:** http://127.0.0.1:8000/docs
+
+## Project Status
+
+**Working demonstration prototype.**
+
+This project demonstrates AI agent integration, MCP-based tool execution, REST API development, input validation, and persistent database operations.
+
+It is intended for demonstration and further development, not yet for production insurance operations.
+
+## Future Improvements
+
+- User authentication and access control.
+- Improved error handling and monitoring.
+- Audit logs for claim status changes.
+- Automated testing.
+- Production deployment and security improvements.
